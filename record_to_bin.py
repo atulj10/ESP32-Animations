@@ -1,3 +1,4 @@
+import os
 import time
 import tkinter as tk
 import mss
@@ -6,7 +7,7 @@ from PIL import Image, ImageOps
 WIDTH, HEIGHT = 128, 64
 FPS = 10
 DURATION_SEC = 5  # 5 sec * 10 FPS = 50 frames (~50 KB raw .bin)
-OUTPUT_FILE = "anim1.bin"  # Change to anim2.bin, anim3.bin, etc. for new clips
+OUTPUT_DIR = "animations"
 
 
 class RegionSelector:
@@ -90,7 +91,22 @@ def image_to_ssd1306_bytes(img: Image.Image) -> bytes:
     return bytes(buf)
 
 
+def get_output_path():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    name = input("Enter animation file name (e.g. batman_logo): ").strip()
+    if not name:
+        name = "anim"
+    # Replace spaces with underscores to keep GitHub raw URLs clean
+    name = name.replace(" ", "_")
+    if not name.lower().endswith(".bin"):
+        name += ".bin"
+    return os.path.join(OUTPUT_DIR, name)
+
+
 def main():
+    output_path = get_output_path()
+    print(f"Will save to: {output_path}\n")
+
     print("Drag a green box around your YouTube video...")
     region = RegionSelector().get_region()
     if not region:
@@ -122,12 +138,12 @@ def main():
             if elapsed < frame_delay:
                 time.sleep(frame_delay - elapsed)
 
-    print(f"\nWriting {OUTPUT_FILE} ({len(frames)} frames, {len(frames) * 1024} bytes)...")
-    with open(OUTPUT_FILE, "wb") as f:
+    print(f"\nWriting {output_path} ({len(frames)} frames, {len(frames) * 1024} bytes)...")
+    with open(output_path, "wb") as f:
         for frame in frames:
             f.write(frame)
 
-    print(f"Done! Upload {OUTPUT_FILE} to your GitHub repo.")
+    print(f"Done! Upload {output_path} to your GitHub repo.")
 
 
 if __name__ == "__main__":
